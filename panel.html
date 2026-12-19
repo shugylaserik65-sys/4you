@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4YOU — система магазина</title>
+<meta name="claude:search" content="Панель управления цветочным магазином: обзор сезона, подготовка к 14 февраля и 8 марта, маркетинг, операционка и товар. Здесь отмечают задачи, планируют букеты и закупку, ведут заказы, контент-план и склад. Тёплые бежево-коричневые тона, шкала времени сезона, канбан заказов и таблица остатков. Похоже на CRM или планер для флористов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ebe5dc,#141210);--card:light-dark(#fffdfa,#221e1b);--soft:light-dark(#e2dad0,#2c2723);
+--line:light-dark(#d8cfc3,#38322d);--ink:light-dark(#161412,#f1eae1);--muted:light-dark(#6c6258,#a3978b);
+--acc:light-dark(#8b6a4f,#c9a383);--on:light-dark(#fff,#141210);--rose:light-dark(#b13f66,#e57fa2);
+--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#3d7a42,#8fcf8f);--warn:light-dark(#a86a00,#f0b45a);
+--a-mkt:light-dark(#b13f66,#e57fa2);--a-ops:light-dark(#8b6a4f,#c9a383);--a-stock:light-dark(#3d7a42,#8fcf8f);
+--a-team:light-dark(#5a5fae,#a3a8f0);--a-fin:light-dark(#a8820f,#e3c25a);
+--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.1}
+h2{font:italic 600 clamp(30px,4.4vw,44px)/1.05 var(--serif);margin-bottom:6px}
+h3{font-size:17px;margin-bottom:10px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--acc);color:var(--on);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--muted);min-width:44px;padding:0;font-size:20px;line-height:1}
+button.x:hover{color:var(--bad)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
+
+header{background:#161412;color:#efe8de}
+.top{max-width:1240px;margin:auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{font:italic 600 34px/1 var(--serif)}
+.brand small{display:block;font:500 14px/1.4 var(--sans);font-style:normal;color:#b9ad9f;margin-top:4px}
+.counts{display:flex;gap:10px;flex-wrap:wrap}
+.cnt{border:1px solid #3a332d;border-radius:14px;padding:8px 14px;line-height:1.2}
+.cnt b{font:italic 600 28px/1 var(--serif);color:#e8b9c8}
+.cnt span{font-size:13px;color:#b9ad9f}
+nav{max-width:1240px;margin:auto;padding:14px 12px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:12px 16px;border-radius:14px 14px 0 0;color:#cfc4b6;font-weight:600;font-size:15px}
+nav a:hover{color:#fff}
+nav a.on{background:var(--bg);color:var(--ink)}
+.status{font-size:13px;color:#b9ad9f;display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:#7a7066}
+.status.db i{background:#8fcf8f}.status.err i{background:#ff8a80}
+
+main{max-width:1240px;margin:auto;padding:28px 20px 60px}
+section{margin-top:34px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font:italic 600 38px/1.05 var(--serif)}
+.kpi span{font-size:14px;color:var(--muted)}
+.kpi.alert b{color:var(--bad)}.kpi.rose b{color:var(--rose)}
+.muted{color:var(--muted)}.small{font-size:14px}.note{font-size:13px;color:var(--muted);margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+
+/* timeline */
+.tl{min-width:760px;position:relative}
+.tl-r{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px}
+.tl-l{font-weight:600;font-size:14px}
+.tl-t{position:relative;height:40px}
+.tl-r.dots .tl-t{height:26px}
+.tl-r.head .tl-t{height:22px}
+.mo{position:absolute;top:0;font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:6px;height:100%}
+.ph{position:absolute;top:4px;bottom:4px;border-radius:8px;font-size:12px;font-weight:600;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);background:var(--soft);border:1px solid var(--line)}
+.ph.past{opacity:.5}.ph.now{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.ph.peak{background:var(--rose);color:#fff;border-color:var(--rose)}
+.dot{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--c);background:var(--card)}
+.dot.done{background:var(--c)}.dot.late{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 45%,transparent)}
+.now-l{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad);z-index:2}
+.now-l.lbl{background:none}.now-l.lbl::after{content:"сегодня";position:absolute;top:0;left:5px;font-size:12px;color:var(--bad);font-weight:700;white-space:nowrap}
+.hd{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1px;background:var(--rose);z-index:1}
+
+/* bars */
+.bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--c,var(--acc));border-radius:99px}
+
+/* tasks */
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.tasks li:last-child{border-bottom:0}
+.tasks label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer;padding-top:2px}
+.tasks input{margin-top:2px}
+.tasks .t{display:block}
+.tasks .m{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:2px}
+.tasks li.done .t{text-decoration:line-through;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.late{color:var(--bad);font-weight:600}
+.add{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+.add .row>*{flex:1 1 140px}
+.add button{flex:0 0 auto}
+
+/* steps */
+.steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.step{flex:1 0 150px;scroll-snap-align:start;border-radius:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
+.step b{display:block;font-size:15px}
+.step span{font-size:13px;color:var(--muted)}
+.step.past{opacity:.55}.step.now{background:var(--acc);color:var(--on);border-color:var(--acc)}.step.now span{color:inherit;opacity:.85}
+.step.peak{border-color:var(--rose);border-width:2px}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:40px;padding:6px 8px;border-color:transparent;background:transparent}
+td input:hover,td select:hover{border-color:var(--line)}
+td input:focus{background:var(--card);border-color:var(--acc)}
+td input.num{text-align:right;width:6.5em}
+tr.low td{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+tfoot td{font-weight:700;border-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--soft);border-radius:18px;padding:10px;min-height:140px}
+.col h3{font-size:15px;display:flex;justify-content:space-between;margin:4px 6px 10px}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.oc b{font-size:15px}
+.oc .row{gap:4px;margin-top:6px}
+.oc button{min-height:36px;padding:0 12px;font-size:14px}
+.oc button.x{min-width:36px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.chan h3{margin-bottom:4px}.chan p{margin:6px 0;font-size:15px}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0}
+.cl li{padding:10px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#161412;color:#efe8de;border-radius:99px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;z-index:9;box-shadow:0 8px 30px #0005;max-width:calc(100% - 24px)}
+.toast button{background:#efe8de;color:#161412;min-height:38px}
+.toast[hidden]{display:none}
+footer{max-width:1240px;margin:auto;padding:0 20px 40px;font-size:14px;color:var(--muted)}
+footer textarea{min-height:90px;font-size:14px;margin-top:8px}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+@media(max-width:600px){.kpi b{font-size:30px}table{font-size:14px}.bar{grid-template-columns:96px 1fr 44px}.tl-r{grid-template-columns:96px 1fr}h3{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">4YOU · система магазина<small>Маркетинг, операционка, товар и праздники в одном месте</small></div>
+    <div class="counts" id="counts"></div>
+  </div>
+  <nav id="nav">
+    <a href="#overview">Обзор</a><a href="#feb14">14 февраля</a><a href="#mar8">8 марта</a><a href="#marketing">Маркетинг</a><a href="#ops">Операционка</a><a href="#stock">Товар</a>
+  </nav>
+</header>
+<main id="app"><p class="muted">Загрузка…</p></main>
+<footer>
+  <div class="row"><span class="status" id="status"><i></i><span>Данные сохраняются в этом браузере</span></span><span class="sp"></span>
+  <button class="ghost" id="copy" type="button">Скопировать все данные</button></div>
+  <details><summary>Перенести данные (вставить копию)</summary>
+    <textarea id="imp" placeholder="Вставьте сюда скопированные данные и нажмите «Загрузить»"></textarea>
+    <div class="row" style="margin-top:8px"><button type="button" id="impb">Загрузить</button><span class="small" id="impmsg"></span></div>
+  </details>
+  <p>Все записи в начале — пример для старта: замените их своими цифрами, товарами и задачами.</p>
+</footer>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tundo">Отменить</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ddiff=(a,b)=>Math.round((b-a)/864e5);
+const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MONF=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const fd=s=>{if(!s)return '';const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
+const num=n=>Math.round(+n||0).toLocaleString('ru-RU');
+const money=n=>num(n)+' ₸';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m==1?a:c};
+
+const AREAS={mkt:'Маркетинг',ops:'Операционка',stock:'Товар',team:'Персонал',fin:'Финансы'};
+const EVENTS={feb14:{n:'14 февраля',date:'2027-02-14',win:['2027-02-12','2027-02-15']},mar8:{n:'8 марта',date:'2027-03-08',win:['2027-03-06','2027-03-09']},base:{n:'Постоянное'}};
+const PH={
+ feb14:[['Прогноз и закупка','2026-12-15','2027-01-10'],['Упаковка и коллекция','2027-01-10','2027-01-20'],['Предзаказ и реклама','2027-01-20','2027-02-05'],['Персонал и логистика','2027-02-05','2027-02-11'],['Приёмка и заготовки','2027-02-11','2027-02-13'],['Пик продаж','2027-02-13','2027-02-15'],['Итоги','2027-02-15','2027-02-18']],
+ mar8:[['Прогноз и закупка','2027-01-15','2027-02-01'],['Упаковка и коллекция','2027-02-01','2027-02-15'],['Предзаказ и корпоративы','2027-02-15','2027-02-28'],['Персонал и логистика','2027-02-28','2027-03-05'],['Приёмка и заготовки','2027-03-05','2027-03-07'],['Пик продаж','2027-03-07','2027-03-09'],['Итоги','2027-03-09','2027-03-12']]};
+const STAGES=[['new','Новый'],['ok','Подтверждён и оплачен'],['make','Сборка'],['go','Доставка'],['done','Выполнен']];
+const CSTAT=[['idea','Идея'],['ready','Готово'],['posted','Опубликовано']];
+const CATS=['Цветы','Зелень','Упаковка','Подарки'];
+const OPEN=['Проверить температуру в холодильнике (+2…+6 °C)','Сменить воду и подрезать стебли','Убрать увядшие цветы и записать списание','Проверить заказы и доставки на сегодня','Выставить витрину и ценники','Ответить на сообщения в WhatsApp и Instagram'];
+const CLOSE=['Закрыть кассу и сверить выручку','Записать остатки по ключевым позициям','Подготовить заказы на завтра','Убрать рабочие места','Поставить цветы в холодильник','Сторис с итогами дня или отзывом'];
+const ROLES=[['Владелец','План продаж, закупки, бюджет, итоги праздников'],['Старший флорист','Стандарты букетов, приёмка товара, обучение новых'],['Флорист','Сборка заказов, уход за цветами, витрина'],['Администратор','Заказы в WhatsApp и Instagram, оплаты, слоты доставки'],['Курьер','Доставка по слотам, фото вручения'],['SMM / маркетолог','Контент-план, реклама, отзывы, рассылки']];
+const CHANNELS=[['Instagram','Витрина и прогрев','Reels со сборкой букетов, сторис с наличием, таргет перед праздниками','охват, сообщения в директ'],['WhatsApp','Приём заказов','Каталог с ценами, быстрые ответы, рассылка по базе клиентов','заявки, оплаты, повторные'],['2GIS и карты','Поиск рядом','Актуальный график, свежие фото, ответы на отзывы','звонки, маршруты, рейтинг'],['Корпоративные клиенты','Крупные заказы к 8 марта','Рассылка компаниям в начале февраля, прайс от 20 штук','число компаний, сумма заказов'],['Повторные клиенты','База и сарафан','Открытка с бонусом, напоминания о важных датах','доля повторных заказов']];
+const MECH={feb14:['Ранний предзаказ со скидкой 10% до 5 февраля','Бесплатная открытка с подписью от руки','Доставка ко времени: слоты по 2 часа','Готовые букеты на витрине для покупателей «в последний момент»','Наборы: букет + сладости или игрушка','Фото букета клиенту перед отправкой'],
+ mar8:['Корпоративные заказы: прайс от 20 штук, доставка в офис','Тюльпаны: 25 / 51 / 101 штука','Мини-букеты для коллективов и школ','Предзаказ с фиксацией цены до 1 марта','Подарочная упаковка в фирменном стиле','Бонус на следующий заказ за отзыв']};
+
+const T=(due,area,event,title,done)=>({id:uid(),due,area,event,title,done:!!done});
+const DEF={
+ tasks:[
+  T('2026-12-20','fin','base','Свести расходы и выручку за декабрь'),
+  T('2026-12-18','stock','base','Инвентаризация склада и холодильника',1),
+  T('2026-12-22','mkt','base','Обновить шапку профиля и закреплённые сторис'),
+  T('2026-12-23','ops','base','Ввести чек-листы открытия и закрытия смены'),
+  T('2026-12-27','mkt','base','Новогодние букеты: пост, сторис и рассылка'),
+  T('2026-12-26','fin','feb14','Задать план продаж и бюджет на 14 февраля'),
+  T('2026-12-28','stock','feb14','Согласовать предзаказ роз: объём, цена, поставка 11–12 февраля'),
+  T('2027-01-10','stock','feb14','Заказать упаковку, ленты, шляпные коробки, открытки'),
+  T('2027-01-12','mkt','feb14','Собрать праздничную коллекцию: 5–7 букетов с ценами'),
+  T('2027-01-15','mkt','feb14','Фотосессия коллекции для Instagram и каталога WhatsApp'),
+  T('2027-01-20','mkt','feb14','Открыть предзаказ со скидкой за раннюю оплату'),
+  T('2027-01-25','mkt','feb14','Запустить таргет и серию сторис'),
+  T('2027-01-25','team','feb14','Найти 2 флористов и 3 курьеров на 12–14 февраля'),
+  T('2027-02-01','ops','feb14','Расписать слоты доставки и маршруты по районам'),
+  T('2027-02-05','team','feb14','Обучить временный персонал стандартам сборки и упаковки'),
+  T('2027-02-08','ops','feb14','Подготовить рабочие места, вёдра, место в холодильнике'),
+  T('2027-02-11','stock','feb14','Приёмка и обработка цветов, проверка качества'),
+  T('2027-02-12','ops','feb14','Собрать заготовки и предзаказы'),
+  T('2027-02-14','ops','feb14','Пиковый день: сверка заказов каждые 2 часа'),
+  T('2027-02-16','fin','feb14','Итоги: выручка, средний чек, списания'),
+  T('2027-02-16','mkt','feb14','Собрать отзывы и фото клиентов'),
+  T('2027-01-15','stock','mar8','Предзаказ тюльпанов и мимозы у поставщика'),
+  T('2027-02-01','fin','mar8','План продаж и бюджет на 8 марта'),
+  T('2027-02-05','mkt','mar8','Рассылка компаниям: корпоративные заказы к 8 марта'),
+  T('2027-02-10','mkt','mar8','Коллекция 8 марта и съёмка'),
+  T('2027-02-17','mkt','mar8','Открыть предзаказ и запустить рекламу'),
+  T('2027-02-20','stock','mar8','Упаковка, крафт и ленты на 8 марта'),
+  T('2027-02-25','team','mar8','Персонал и курьеры на 6–8 марта'),
+  T('2027-03-01','ops','mar8','Слоты доставки и маршруты'),
+  T('2027-03-05','stock','mar8','Приёмка тюльпанов, хранение при +2…+4 °C'),
+  T('2027-03-06','ops','mar8','Сборка корпоративных заказов'),
+  T('2027-03-08','ops','mar8','Пиковый день: контроль доставок'),
+  T('2027-03-10','fin','mar8','Итоги и разбор ошибок')],
+ stock:[
+  ['Роза красная 60 см','Цветы','Поставщик А',150,100,450,1100,10],['Роза белая 60 см','Цветы','Поставщик А',80,60,450,1100,10],
+  ['Роза кустовая','Цветы','Поставщик А',60,40,500,1200,8],['Тюльпан','Цветы','Поставщик Б',0,0,250,700,6],
+  ['Мимоза','Цветы','Поставщик Б',0,0,400,1000,5],['Хризантема кустовая','Цветы','Поставщик Б',50,30,600,1500,14],
+  ['Эустома','Цветы','Поставщик А',40,30,550,1400,8],['Гипсофила','Цветы','Поставщик А',12,15,900,2000,10],
+  ['Эвкалипт','Зелень','Поставщик Б',30,20,300,800,14],['Шляпная коробка','Упаковка','Упаковка-опт',25,30,1500,3500,''],
+  ['Крафт-бумага (лист)','Упаковка','Упаковка-опт',200,150,80,0,''],['Лента атласная (м)','Упаковка','Упаковка-опт',300,200,40,0,''],
+  ['Открытка','Подарки','Типография',100,50,50,300,'']
+ ].map(([name,cat,sup,qty,min,cost,price,life])=>({id:uid(),name,cat,sup,qty,min,cost,price,life})),
+ orders:[
+  {id:uid(),client:'Мадина',item:'Белые розы 15',sum:19000,date:'2026-12-20',time:'14:00–16:00',channel:'2GIS',stage:'make'},
+  {id:uid(),client:'Айгерим',item:'Микс в коробке',sum:22000,date:'2027-02-14',time:'10:00–12:00',channel:'Instagram',stage:'ok'},
+  {id:uid(),client:'Данияр',item:'51 роза',sum:62000,date:'2027-02-14',time:'18:00–20:00',channel:'WhatsApp',stage:'new'},
+  {id:uid(),client:'Офис на Абая',item:'Тюльпаны ×3, 40 букетов',sum:88000,date:'2027-03-07',time:'09:00–11:00',channel:'WhatsApp',stage:'new'}],
+ content:[
+  ['2026-12-22','Instagram','Reels','Как сохранить букет свежим дольше','ready'],['2026-12-26','Instagram','Пост','Новогодняя коллекция','idea'],
+  ['2027-01-15','Instagram','Сторис','Анонс коллекции к 14 февраля','idea'],['2027-01-20','WhatsApp','Рассылка','Открыт предзаказ на 14 февраля: −10% до 5 февраля','idea'],
+  ['2027-02-01','Instagram','Reels','Сборка букета из 51 розы','idea'],['2027-02-05','WhatsApp','Рассылка','Компаниям: корпоративные заказы к 8 марта','idea'],
+  ['2027-02-10','2GIS','Обновление','Праздничный график работы','idea'],['2027-02-20','Instagram','Пост','Коллекция 8 марта','idea'],['2027-03-03','Instagram','Сторис','Последние слоты доставки','idea']
+ ].map(([date,channel,type,topic,status])=>({id:uid(),date,channel,type,topic,status})),
+ plans:{
+  feb14:[{name:'Моно 25 красных роз',count:120,price:32000,recipe:'Роза красная 60 см×25'},{name:'51 роза',count:25,price:62000,recipe:'Роза красная 60 см×51'},
+   {name:'Микс в коробке',count:80,price:22000,recipe:'Роза кустовая×7, Эустома×5, Эвкалипт×3, Шляпная коробка×1'},{name:'Белые розы 15',count:60,price:19000,recipe:'Роза белая 60 см×15, Гипсофила×2'},
+   {name:'Одна роза в упаковке',count:200,price:2500,recipe:'Роза красная 60 см×1, Крафт-бумага (лист)×1'}],
+  mar8:[{name:'Тюльпаны 25',count:250,price:18000,recipe:'Тюльпан×25'},{name:'Тюльпаны 51',count:60,price:35000,recipe:'Тюльпан×51'},
+   {name:'Весенний микс',count:100,price:16000,recipe:'Тюльпан×9, Эустома×3, Эвкалипт×2'},{name:'Букет мимозы',count:80,price:6000,recipe:'Мимоза×7'},
+   {name:'Корпоратив: 3 тюльпана в крафте',count:300,price:2200,recipe:'Тюльпан×3, Крафт-бумага (лист)×1'}]},
+ routine:{date:'',open:[],close:[]}
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(DEF);
+
+/* ---------- storage: cloud db when available, browser otherwise ---------- */
+const LS='4you-system-v1';
+let db=null;const ready={},pend={},timers={},busy={},again={};
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)for(const k in DEF)if(o[k]!=null)S[k]=o[k]}catch(e){}
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const setStatus=(cls,txt)=>{const s=$('#status');s.className='status '+cls;s.lastElementChild.textContent=txt};
+function save(k){lsSave();if(!db)return;if(!ready[k]){pend[k]=1;return}clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),500)}
+async function flush(k){if(busy[k]){again[k]=1;return}busy[k]=1;
+ try{await db.doc('shop/'+k).set({v:S[k]})}catch(e){setStatus('err','Не удалось сохранить в облако — изменения есть в этом браузере')}
+ busy[k]=0;if(again[k]){again[k]=0;flush(k)}}
+(async()=>{
+ const c=window.claude;if(!c||!c.use)return;
+ const tm=setTimeout(()=>setStatus('err','Облако не отвечает — работаем в этом браузере'),10000);
+ let d=null;try{d=await c.use('db')}catch(e){}
+ if(!d){clearTimeout(tm);return}
+ db=d;setStatus('','Подключаемся к облаку…');
+ for(const k of Object.keys(DEF)){
+  db.doc('shop/'+k).onSnapshot(s=>{
+   if(s.metadata&&s.metadata.fromCache&&!s.exists)return;
+   clearTimeout(tm);const first=!ready[k];ready[k]=1;
+   if(s.exists){const v=s.data().v;if(v!=null)S[k]=clone(v)}
+   else if(first&&pend[k]){pend[k]=0;flush(k)}
+   setStatus('db','Сохраняется в облаке — видно на всех устройствах');lsSave();soft()
+  },()=>{clearTimeout(tm);setStatus('err','Нет доступа к облаку — данные в этом браузере')})
+ }
+})();
+
+/* ---------- helpers ---------- */
+const app=$('#app');let cur='overview',dirty=false,ordF='all',contF='next',stCat='all',stQ='';
+const editing=()=>{const a=document.activeElement;return a&&app.contains(a)&&a.matches('input:not([type=checkbox]),select,textarea')};
+function soft(){if(editing()){dirty=true;return}render()}
+app.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!editing()){dirty=false;render()}},0));
+let undoFn=null,tTimer;
+function toast(msg,fn){undoFn=fn;$('#tmsg').textContent=msg;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').hidden=true,6000)}
+$('#tundo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').hidden=true};
+function change(k,fn,undoMsg){const prev=JSON.stringify(S[k]);fn();save(k);if(undoMsg)toast(undoMsg,()=>{S[k]=JSON.parse(prev);save(k);render()});render()}
+const daysTo=ev=>ddiff(today(),pd(EVENTS[ev].date));
+const isLate=t=>!t.done&&t.due&&pd(t.due)<today();
+const sortT=a=>a.slice().sort((x,y)=>(x.done-y.done)||String(x.due).localeCompare(String(y.due)));
+const chip=a=>`<span class="chip" style="--c:var(--a-${a})">${esc(AREAS[a]||a)}</span>`;
+const stockBy=()=>{const m={};for(const s of S.stock)m[String(s.name).trim().toLowerCase()]=s;return m};
+const parseRecipe=r=>String(r||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*[×xх*]\s*(\d+(?:[.,]\d+)?)$/i);return m?{name:m[1].trim(),n:+m[2].replace(',','.')}:{name:x,n:1}});
+function needs(ev){const out={};for(const b of S.plans[ev]||[])for(const r of parseRecipe(b.recipe)){const k=r.name.toLowerCase();(out[k]=out[k]||{name:r.name,need:0}).need+=r.n*(+b.count||0)}return Object.values(out)}
+const planTotals=ev=>{const p=S.plans[ev]||[];const c=p.reduce((a,b)=>a+(+b.count||0),0),r=p.reduce((a,b)=>a+(+b.count||0)*(+b.price||0),0);return{c,r,avg:c?r/c:0}};
+const inWin=(o,ev)=>{const w=EVENTS[ev].win;return o.date>=w[0]&&o.date<=w[1]};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+function taskList(list,empty){
+ if(!list.length)return `<p class="muted small">${empty||'Задач нет'}</p>`;
+ return `<ul class="tasks">${sortT(list).map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''}><span><span class="t">${esc(t.title)}</span><span class="m">${chip(t.area)}${t.event!=='base'?`<span>${esc(EVENTS[t.event]?.n||'')}</span>`:''}${t.due?`<span class="${isLate(t)?'late':''}">${isLate(t)?'просрочено · ':'до '}${fd(t.due)}</span>`:''}</span></span></label><button class="x" type="button" data-act="deltask" data-id="${esc(t.id)}" aria-label="Удалить задачу">×</button></li>`).join('')}</ul>`}
+function addTask(area,event,lockArea){
+ const f='f'+(area||'')+(event||'');
+ return `<form class="add keep" data-form="task"><input id="${f}t" name="title" placeholder="Новая задача" required><div class="row">
+ ${lockArea?`<input type="hidden" name="area" value="${area}">`:`<select id="${f}a" name="area" aria-label="Направление">${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${k===area?'selected':''}>${v}</option>`).join('')}</select>`}
+ <select id="${f}e" name="event" aria-label="К чему относится">${Object.entries(EVENTS).map(([k,v])=>`<option value="${k}" ${k===(event||'base')?'selected':''}>${v.n}</option>`).join('')}</select>
+ <input id="${f}d" name="due" type="date" aria-label="Срок"><button type="submit">Добавить</button></div></form>`}
+
+/* ---------- overview ---------- */
+function timeline(){
+ const st=pd('2026-12-01'),en=pd('2027-03-15'),span=ddiff(st,en),t=today();
+ const P=d=>Math.max(0,Math.min(100,ddiff(st,pd(d))/span*100));
+ const nowP=ddiff(st,t)/span*100,showNow=nowP>=0&&nowP<=100;
+ const nowL=lbl=>showNow?`<div class="now-l ${lbl?'lbl':''}" style="left:${nowP}%"></div>`:'';
+ const mos=[];for(let d=new Date(st);d<=en;d=new Date(d.getFullYear(),d.getMonth()+1,1))mos.push(`<div class="mo" style="left:${P(iso(d))}%">${MONF[d.getMonth()]}</div>`);
+ const rows=['feb14','mar8'].map(ev=>{
+  const bars=PH[ev].map(([n,a,b],i)=>{const cls=pd(b)<=t?'past':(pd(a)<=t?'now':'');return `<div class="ph ${cls} ${i===5?'peak':''}" style="left:${P(a)}%;width:${P(b)-P(a)}%" title="${esc(n)}: ${fd(a)} — ${fd(b)}">${esc(n)}</div>`}).join('');
+  const dots=S.tasks.filter(x=>x.event===ev&&x.due).map(x=>`<a class="dot ${x.done?'done':''} ${isLate(x)?'late':''}" href="#${ev}" style="left:${P(x.due)}%;--c:var(--a-${x.area})" title="${esc(x.title)} · ${fd(x.due)}"></a>`).join('');
+  return `<div class="tl-r"><div class="tl-l"><a href="#${ev}">${EVENTS[ev].n}</a></div><div class="tl-t">${bars}<div class="hd" style="left:${P(EVENTS[ev].date)}%"></div>${nowL()}</div></div>
+  <div class="tl-r dots"><div class="tl-l small muted">задачи</div><div class="tl-t">${dots}${nowL()}</div></div>`}).join('');
+ const base=S.tasks.filter(x=>x.event==='base'&&x.due).map(x=>`<span class="dot ${x.done?'done':''} ${isLate(x)?'late':''}" style="left:${P(x.due)}%;--c:var(--a-${x.area})" title="${esc(x.title)} · ${fd(x.due)}"></span>`).join('');
+ return `<div class="scroll"><div class="tl"><div class="tl-r head"><div></div><div class="tl-t">${mos.join('')}${nowL(1)}</div></div>${rows}
+ <div class="tl-r dots"><div class="tl-l small muted">постоянные</div><div class="tl-t">${base}${nowL()}</div></div></div></div>
+ <div class="row small muted" style="margin-top:10px;gap:16px">${Object.keys(AREAS).map(chip).join('')}<span>● закрашено — сделано, ○ — в работе, красный ореол — просрочено</span></div>`}
+function overview(){
+ const t=today(),all=S.tasks,done=all.filter(x=>x.done).length,late=all.filter(isLate);
+ const low=S.stock.filter(s=>(+s.min||0)>0&&(+s.qty||0)<(+s.min||0));
+ const pre=S.orders.filter(o=>inWin(o,'feb14')||inWin(o,'mar8'));
+ const soon=all.filter(x=>!x.done&&x.due&&ddiff(t,pd(x.due))>=0&&ddiff(t,pd(x.due))<=14);
+ const areaBars=Object.entries(AREAS).map(([k,v])=>{const l=all.filter(x=>x.area===k),d=l.filter(x=>x.done).length;return `<div class="bar"><span>${v}</span><div class="track"><div class="fill" style="width:${pct(d,l.length)}%;--c:var(--a-${k})"></div></div><span class="small muted" style="text-align:right">${d}/${l.length}</span></div>`}).join('');
+ const evBars=['feb14','mar8'].map(ev=>{const l=all.filter(x=>x.event===ev),d=l.filter(x=>x.done).length;return `<div class="bar"><a href="#${ev}">${EVENTS[ev].n}</a><div class="track"><div class="fill" style="width:${pct(d,l.length)}%;--c:var(--rose)"></div></div><span class="small muted" style="text-align:right">${pct(d,l.length)}%</span></div>`}).join('');
+ const p1=planTotals('feb14'),p2=planTotals('mar8');
+ return `<h2>Весь сезон на одной картинке</h2><p class="lead">Сейчас ${t.getDate()} ${MON[t.getMonth()]}. До 14 февраля — ${daysTo('feb14')} ${plural(daysTo('feb14'),'день','дня','дней')}, до 8 марта — ${daysTo('mar8')}. Шкала показывает этапы подготовки и каждую задачу; нажмите на праздник, чтобы открыть его план.</p>
+ <div class="card">${timeline()}</div>
+ <section class="kpis">
+  <div class="kpi ${late.length?'alert':''}"><b>${late.length}</b><span>просроченных задач</span></div>
+  <div class="kpi"><b>${done}/${all.length}</b><span>задач выполнено</span></div>
+  <div class="kpi ${low.length?'alert':''}"><b>${low.length}</b><span>позиций ниже минимума</span></div>
+  <div class="kpi rose"><b>${pre.length}</b><span>предзаказов на праздники · ${money(pre.reduce((a,o)=>a+(+o.sum||0),0))}</span></div>
+  <div class="kpi"><b>${money(p1.r+p2.r)}</b><span>план выручки на 14.02 и 8.03</span></div>
+ </section>
+ <section class="grid g2">
+  <div class="card"><h3>Готовность по направлениям</h3>${areaBars}<h3 style="margin-top:18px">Готовность к праздникам</h3>${evBars}</div>
+  <div class="card"><h3>Срочно: просрочено и ближайшие 2 недели</h3>${taskList([...late,...soon],'На ближайшие две недели всё сделано')}${addTask('ops','base')}</div>
+ </section>
+ ${low.length?`<section class="card"><h3>Нужно докупить</h3><p class="small muted" style="margin:0 0 8px">Остаток меньше минимального запаса</p><div class="row">${low.map(s=>`<span class="tag bad">${esc(s.name)}: ${num(s.qty)} из ${num(s.min)}</span>`).join('')}</div><p class="note"><a href="#stock">Открыть товар →</a></p></section>`:''}`}
+
+/* ---------- holiday ---------- */
+function holiday(ev){
+ const E=EVENTS[ev],t=today(),tt=planTotals(ev),pl=S.plans[ev]||[],sm=stockBy();
+ const tasks=S.tasks.filter(x=>x.event===ev),done=tasks.filter(x=>x.done).length;
+ const pre=S.orders.filter(o=>inWin(o,ev)),preSum=pre.reduce((a,o)=>a+(+o.sum||0),0);
+ const nd=needs(ev).map(n=>{const s=sm[n.name.toLowerCase()];const res=Math.ceil(n.need*1.1),have=s?+s.qty||0:0;return{...n,s,res,have,buy:Math.max(0,res-have),cost:s?Math.max(0,res-have)*(+s.cost||0):0,full:s?res*(+s.cost||0):0}});
+ const buySum=nd.reduce((a,n)=>a+n.cost,0),cogs=nd.reduce((a,n)=>a+n.full,0);
+ const d=daysTo(ev);
+ return `<h2>${E.n}</h2><p class="lead">${d>0?`Осталось ${d} ${plural(d,'день','дня','дней')}.`:d===0?'Сегодня праздник.':'Праздник прошёл — подведите итоги.'} Сверху — этапы подготовки, ниже — план букетов, сколько товара нужно докупить и задачи по каждому направлению.</p>
+ <div class="steps">${PH[ev].map(([n,a,b],i)=>`<div class="step ${pd(b)<=t?'past':pd(a)<=t?'now':''} ${i===5?'peak':''}"><b>${esc(n)}</b><span>${fd(a)} — ${fd(b)}</span></div>`).join('')}</div>
+ <section class="kpis">
+  <div class="kpi rose"><b>${money(tt.r)}</b><span>план выручки</span></div>
+  <div class="kpi"><b>${num(tt.c)}</b><span>букетов по плану · средний чек ${money(tt.avg)}</span></div>
+  <div class="kpi"><b>${pre.length}</b><span>предзаказов · ${money(preSum)}</span></div>
+  <div class="kpi ${buySum?'alert':''}"><b>${money(buySum)}</b><span>докупить товара</span></div>
+  <div class="kpi"><b>${pct(done,tasks.length)}%</b><span>готовность · ${done} из ${tasks.length} задач</span></div>
+ </section>
+ <section class="card"><h3>План букетов</h3><p class="small muted" style="margin:0 0 8px">Состав пишите через запятую: «Тюльпан×25, Эвкалипт×2» — названия как во вкладке «Товар», тогда потребность посчитается сама.</p>
+ <div class="scroll"><table><thead><tr><th>Букет</th><th class="n">Кол-во</th><th class="n">Цена, ₸</th><th>Состав</th><th class="n">Выручка</th><th></th></tr></thead><tbody>
+ ${pl.map((b,i)=>`<tr><td><input data-plan="${ev}" data-i="${i}" data-f="name" value="${esc(b.name)}" aria-label="Название букета" style="min-width:12em"></td>
+ <td class="n"><input class="num" type="number" min="0" data-plan="${ev}" data-i="${i}" data-f="count" value="${esc(b.count)}" aria-label="Количество"></td>
+ <td class="n"><input class="num" type="number" min="0" step="100" data-plan="${ev}" data-i="${i}" data-f="price" value="${esc(b.price)}" aria-label="Цена"></td>
+ <td><input data-plan="${ev}" data-i="${i}" data-f="recipe" value="${esc(b.recipe)}" aria-label="Состав" style="min-width:16em"></td>
+ <td class="n">${money((+b.count||0)*(+b.price||0))}</td><td><button class="x" type="button" data-act="delplan" data-ev="${ev}" data-i="${i}" aria-label="Удалить букет">×</button></td></tr>`).join('')}
+ </tbody><tfoot><tr><td>Итого</td><td class="n">${num(tt.c)}</td><td></td><td></td><td class="n">${money(tt.r)}</td><td></td></tr></tfoot></table></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-act="addplan" data-ev="${ev}">+ Букет</button></div></section>
+ <section class="card"><h3>Потребность в товаре</h3><p class="small muted" style="margin:0 0 8px">С запасом 10% на брак и обработку. Себестоимость плана — ${money(cogs)}, валовая прибыль — ${money(tt.r-cogs)} (${pct(tt.r-cogs,tt.r)}%).</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Позиция</th><th class="n">Нужно</th><th class="n">С запасом</th><th class="n">На складе</th><th class="n">Докупить</th><th class="n">Сумма закупки</th></tr></thead><tbody>
+ ${nd.map(n=>`<tr class="${n.buy?'low':''}"><td>${esc(n.name)}${n.s?'':` <span class="tag bad">нет в товаре</span> <button type="button" class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="addstockname" data-name="${esc(n.name)}">Добавить</button>`}</td><td class="n">${num(n.need)}</td><td class="n">${num(n.res)}</td><td class="n">${num(n.have)}</td><td class="n">${n.buy?`<b>${num(n.buy)}</b>`:'<span class="tag ok">хватает</span>'}</td><td class="n">${n.cost?money(n.cost):'—'}</td></tr>`).join('')}
+ </tbody><tfoot><tr><td>Итого к закупке</td><td></td><td></td><td></td><td></td><td class="n">${money(buySum)}</td></tr></tfoot></table></div></section>
+ <section><h3>Задачи по направлениям</h3><div class="grid g3">${Object.entries(AREAS).map(([k,v])=>{const l=tasks.filter(x=>x.area===k),dn=l.filter(x=>x.done).length;return `<div class="card"><div class="row"><h3 style="margin:0">${chip(k)}</h3><span class="sp"></span><span class="small muted">${dn}/${l.length}</span></div><div class="track" style="margin:10px 0 4px"><div class="fill" style="width:${pct(dn,l.length)}%;--c:var(--a-${k})"></div></div>${taskList(l)}${addTask(k,ev,true)}</div>`}).join('')}
+ <div class="card"><h3>Механики продаж</h3><ul class="plain">${MECH[ev].map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
+ <h3 style="margin-top:16px">Предзаказы ${fd(E.win[0])} — ${fd(E.win[1])}</h3>${pre.length?`<ul class="plain">${pre.map(o=>`<li>${esc(o.client)} — ${esc(o.item)}, ${money(o.sum)} <span class="muted small">(${esc(STAGES.find(s=>s[0]===o.stage)?.[1]||'')})</span></li>`).join('')}</ul>`:'<p class="muted small">Пока нет</p>'}<p class="note"><a href="#ops">Все заказы →</a></p></div></div></section>`}
+
+/* ---------- marketing ---------- */
+function marketing(){
+ const t=iso(today());
+ let list=S.content.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(contF==='next')list=list.filter(c=>c.date>=t||c.status!=='posted');
+ const cnt=k=>S.content.filter(c=>c.status===k).length;
+ const mt=S.tasks.filter(x=>x.area==='mkt');
+ return `<h2>Маркетинг</h2><p class="lead">Каналы и их роль, контент-план до 8 марта и задачи. Нажмите на статус публикации, чтобы перевести её дальше: идея → готово → опубликовано.</p>
+ <div class="grid g3">${CHANNELS.map(([n,r,w,k])=>`<div class="card chan"><h3>${n}</h3><span class="tag">${r}</span><p>${w}</p><p class="small muted">Смотрим: ${k}</p></div>`).join('')}</div>
+ <section class="card"><div class="row"><h3 style="margin:0">Контент-план</h3><span class="sp"></span><span class="small muted">идей ${cnt('idea')} · готово ${cnt('ready')} · опубликовано ${cnt('posted')}</span></div>
+ <div class="seg" style="margin-top:12px"><button type="button" class="${contF==='next'?'on':''}" data-act="contf" data-v="next">Предстоящие</button><button type="button" class="${contF==='all'?'on':''}" data-act="contf" data-v="all">Все</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Канал</th><th>Формат</th><th>Тема</th><th>Статус</th><th></th></tr></thead><tbody>
+ ${list.map(c=>`<tr><td>${fd(c.date)}</td><td>${esc(c.channel)}</td><td>${esc(c.type)}</td><td>${esc(c.topic)}</td><td><button type="button" class="ghost" style="min-height:36px;padding:0 12px;font-size:14px" data-act="cstat" data-id="${esc(c.id)}"><span class="tag ${c.status==='posted'?'ok':''}">${esc(CSTAT.find(s=>s[0]===c.status)?.[1]||c.status)}</span></button></td><td><button class="x" type="button" data-act="delcont" data-id="${esc(c.id)}" aria-label="Удалить">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Пусто</td></tr>'}
+ </tbody></table></div>
+ <form class="add keep" data-form="content"><div class="row"><input id="cd" name="date" type="date" required aria-label="Дата"><select id="cc" name="channel" aria-label="Канал"><option>Instagram</option><option>WhatsApp</option><option>2GIS</option><option>Telegram</option><option>TikTok</option></select><select id="ct" name="type" aria-label="Формат"><option>Пост</option><option>Reels</option><option>Сторис</option><option>Рассылка</option><option>Обновление</option></select></div><div class="row"><input id="ctp" name="topic" placeholder="Тема публикации" required><button type="submit">Добавить</button></div></form></section>
+ <section class="grid g2"><div class="card"><h3>Задачи маркетинга</h3>${taskList(mt)}${addTask('mkt','base',true)}</div>
+ <div class="card"><h3>Механики к праздникам</h3><h3 class="small muted" style="margin:0 0 4px">14 февраля</h3><ul class="plain">${MECH.feb14.map(m=>`<li>${m}</li>`).join('')}</ul><h3 class="small muted" style="margin:14px 0 4px">8 марта</h3><ul class="plain">${MECH.mar8.map(m=>`<li>${m}</li>`).join('')}</ul></div></section>`}
+
+/* ---------- operations ---------- */
+function ops(){
+ const t=today(),ti=iso(t);
+ if(S.routine.date!==ti)S.routine={date:ti,open:[],close:[]};
+ let ol=S.orders.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(ordF==='feb14'||ordF==='mar8')ol=ol.filter(o=>inWin(o,ordF));
+ if(ordF==='soon')ol=ol.filter(o=>{const d=ddiff(t,pd(o.date));return d>=0&&d<=3});
+ const chk=(k,arr)=>`<ul class="tasks cl">${arr.map((x,i)=>`<li class="${S.routine[k][i]?'done':''}"><label><input type="checkbox" data-rt="${k}" data-i="${i}" ${S.routine[k][i]?'checked':''}><span class="t">${x}</span></label></li>`).join('')}</ul>`;
+ const rc=k=>S.routine[k].filter(Boolean).length;
+ return `<h2>Операционка</h2><p class="lead">Заказы по этапам, чек-листы смены и роли команды. Стрелками на карточке заказ двигается по этапам.</p>
+ <div class="seg">${[['all','Все'],['soon','Ближайшие 3 дня'],['feb14','14 февраля'],['mar8','8 марта']].map(([k,v])=>`<button type="button" class="${ordF===k?'on':''}" data-act="ordf" data-v="${k}">${v}</button>`).join('')}</div>
+ <div class="board">${STAGES.map(([k,n],si)=>{const l=ol.filter(o=>o.stage===k);return `<div class="col"><h3><span>${n}</span><span class="muted">${l.length}</span></h3>${l.map(o=>`<div class="oc"><b>${esc(o.client)}</b><div>${esc(o.item)}</div><div class="muted">${fd(o.date)}${o.time?' · '+esc(o.time):''} · ${esc(o.channel)}</div><div><b>${money(o.sum)}</b></div><div class="row">${si>0?`<button class="ghost" type="button" data-act="mv" data-id="${esc(o.id)}" data-d="-1" aria-label="Назад">←</button>`:''}${si<STAGES.length-1?`<button type="button" data-act="mv" data-id="${esc(o.id)}" data-d="1">${STAGES[si+1][1].split(' ')[0]} →</button>`:''}<span class="sp"></span><button class="x" type="button" data-act="delord" data-id="${esc(o.id)}" aria-label="Удалить заказ">×</button></div></div>`).join('')}</div>`}).join('')}</div>
+ <form class="add keep card" data-form="order" style="margin-top:12px"><h3 style="margin:0">Новый заказ</h3><div class="row"><input id="oc" name="client" placeholder="Клиент" required><input id="oi" name="item" placeholder="Что заказали" required><input id="os" name="sum" type="number" min="0" step="100" placeholder="Сумма, ₸"></div>
+ <div class="row"><input id="od" name="date" type="date" required aria-label="Дата"><input id="ot" name="time" placeholder="Время, напр. 10:00–12:00"><select id="och" name="channel" aria-label="Канал"><option>WhatsApp</option><option>Instagram</option><option>2GIS</option><option>Звонок</option><option>В магазине</option></select><button type="submit">Добавить</button></div></form>
+ <section class="grid g2">
+  <div class="card"><div class="row"><h3 style="margin:0">Открытие смены</h3><span class="sp"></span><span class="small muted">${rc('open')}/${OPEN.length}</span></div>${chk('open',OPEN)}</div>
+  <div class="card"><div class="row"><h3 style="margin:0">Закрытие смены</h3><span class="sp"></span><span class="small muted">${rc('close')}/${CLOSE.length}</span></div>${chk('close',CLOSE)}<p class="note">Отметки сбрасываются каждый день.</p></div>
+ </section>
+ <section class="grid g2">
+  <div class="card"><h3>Роли и зоны ответственности</h3><table class="stack"><thead><tr><th>Роль</th><th>Отвечает за</th></tr></thead><tbody>${ROLES.map(([r,d])=>`<tr><td><b>${r}</b></td><td>${d}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Задачи: операционка и персонал</h3>${taskList(S.tasks.filter(x=>x.area==='ops'||x.area==='team'))}${addTask('ops','base')}</div>
+ </section>`}
+
+/* ---------- stock ---------- */
+function stockRows(){
+ const n1=Object.fromEntries(needs('feb14').map(n=>[n.name.toLowerCase(),n.need])),n2=Object.fromEntries(needs('mar8').map(n=>[n.name.toLowerCase(),n.need]));
+ const q=stQ.trim().toLowerCase();
+ const l=S.stock.filter(s=>(stCat==='all'||s.cat===stCat)&&(!q||String(s.name).toLowerCase().includes(q)||String(s.sup).toLowerCase().includes(q)));
+ if(!l.length)return '<tr><td colspan="11" class="muted">Ничего не найдено</td></tr>';
+ const inp=(s,f,type,w)=>`<input ${type?`type="${type}" class="num" min="0"`:''} data-st="${esc(s.id)}" data-f="${f}" value="${esc(s[f])}" aria-label="${f}" ${w?`style="min-width:${w}"`:''}>`;
+ return l.map(s=>{const low=(+s.min||0)>0&&(+s.qty||0)<(+s.min||0),k=String(s.name).trim().toLowerCase(),mk=+s.cost&&+s.price?Math.round((s.price-s.cost)/s.cost*100):null;
+ return `<tr class="${low?'low':''}"><td>${inp(s,'name','','11em')}</td><td><select data-st="${esc(s.id)}" data-f="cat" aria-label="Категория">${CATS.map(c=>`<option ${c===s.cat?'selected':''}>${c}</option>`).join('')}</select></td><td>${inp(s,'sup','','8em')}</td>
+ <td class="n">${inp(s,'qty','number')}</td><td class="n">${inp(s,'min','number')}</td><td class="n">${inp(s,'cost','number')}</td><td class="n">${inp(s,'price','number')}</td>
+ <td class="n">${mk==null?'—':mk+'%'}</td><td class="n">${inp(s,'life','number')}</td><td class="n small">${n1[k]?'14.02: '+num(n1[k]):''}${n1[k]&&n2[k]?'<br>':''}${n2[k]?'8.03: '+num(n2[k]):''}</td>
+ <td><button class="x" type="button" data-act="delst" data-id="${esc(s.id)}" aria-label="Удалить позицию">×</button></td></tr>`}).join('')}
+function stock(){
+ const low=S.stock.filter(s=>(+s.min||0)>0&&(+s.qty||0)<(+s.min||0));
+ const vc=S.stock.reduce((a,s)=>a+(+s.qty||0)*(+s.cost||0),0),vp=S.stock.reduce((a,s)=>a+(+s.qty||0)*(+s.price||0),0);
+ return `<h2>Товар</h2><p class="lead">Остатки, минимальный запас, цены и наценка. Красным — что пора докупить. Последняя колонка — сколько штук нужно по планам 14 февраля и 8 марта. Значения меняются прямо в таблице.</p>
+ <div class="kpis"><div class="kpi"><b>${S.stock.length}</b><span>позиций</span></div><div class="kpi ${low.length?'alert':''}"><b>${low.length}</b><span>ниже минимума</span></div><div class="kpi"><b>${money(vc)}</b><span>склад по закупке</span></div><div class="kpi"><b>${money(vp)}</b><span>склад по цене продажи</span></div></div>
+ <section class="card"><div class="row"><div class="seg" style="margin:0">${['all',...CATS].map(c=>`<button type="button" class="${stCat===c?'on':''}" data-act="stcat" data-v="${c}">${c==='all'?'Все':c}</button>`).join('')}</div><span class="sp"></span><input id="stq" type="search" placeholder="Поиск по названию или поставщику" value="${esc(stQ)}" style="max-width:320px"><button type="button" data-act="addst">+ Позиция</button></div>
+ <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Название</th><th>Категория</th><th>Поставщик</th><th class="n">Остаток</th><th class="n">Минимум</th><th class="n">Закупка ₸</th><th class="n">Продажа ₸</th><th class="n">Наценка</th><th class="n">Свежесть, дн</th><th class="n">По планам</th><th></th></tr></thead><tbody id="stbody">${stockRows()}</tbody></table></div></section>`}
+
+/* ---------- router & render ---------- */
+const VIEWS={overview,feb14:()=>holiday('feb14'),mar8:()=>holiday('mar8'),marketing,ops,stock};
+function counts(){$('#counts').innerHTML=['feb14','mar8'].map(ev=>{const d=daysTo(ev);return `<a class="cnt" href="#${ev}" style="text-decoration:none"><b>${d>=0?d:'—'}</b> <span>${plural(d,'день','дня','дней')} до ${EVENTS[ev].n}</span></a>`}).join('')}
+function render(){dirty=false;const y=scrollY;app.innerHTML=VIEWS[cur]();counts();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));scrollTo(0,y)}
+function route(){const h=location.hash.slice(1);const n=VIEWS[h]?h:'overview';const changed=n!==cur;cur=n;render();if(changed)scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- events ---------- */
+const byId=(k,id)=>S[k].find(x=>x.id===id);
+app.addEventListener('change',e=>{
+ const el=e.target,d=el.dataset;
+ if(d.task){change('tasks',()=>{const t=byId('tasks',d.task);if(t)t.done=el.checked});return}
+ if(d.rt){change('routine',()=>{S.routine[d.rt][+d.i]=el.checked});return}
+ if(d.plan){const b=S.plans[d.plan][+d.i];if(!b)return;b[d.f]=/count|price/.test(d.f)?+el.value||0:el.value;save('plans');soft();return}
+ if(d.st){const s=byId('stock',d.st);if(!s)return;s[d.f]=/qty|min|cost|price|life/.test(d.f)?(el.value===''?'':+el.value):el.value;save('stock');soft();return}
+});
+app.addEventListener('input',e=>{if(e.target.id==='stq'){stQ=e.target.value;$('#stbody').innerHTML=stockRows()}});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+ switch(d.act){
+  case 'deltask':change('tasks',()=>{S.tasks=S.tasks.filter(x=>x.id!==d.id)},'Задача удалена');break;
+  case 'delplan':change('plans',()=>{S.plans[d.ev].splice(+d.i,1)},'Букет удалён');break;
+  case 'addplan':change('plans',()=>{S.plans[d.ev].push({name:'Новый букет',count:0,price:0,recipe:''})});break;
+  case 'addstockname':change('stock',()=>{S.stock.push({id:uid(),name:d.name,cat:'Цветы',sup:'',qty:0,min:0,cost:0,price:0,life:''})});break;
+  case 'contf':contF=d.v;render();break;
+  case 'cstat':change('content',()=>{const c=byId('content',d.id);if(c){const i=CSTAT.findIndex(s=>s[0]===c.status);c.status=CSTAT[(i+1)%CSTAT.length][0]}});break;
+  case 'delcont':change('content',()=>{S.content=S.content.filter(x=>x.id!==d.id)},'Публикация удалена');break;
+  case 'ordf':ordF=d.v;render();break;
+  case 'mv':change('orders',()=>{const o=byId('orders',d.id);if(o){const i=STAGES.findIndex(s=>s[0]===o.stage);o.stage=STAGES[Math.max(0,Math.min(STAGES.length-1,i+ +d.d))][0]}});break;
+  case 'delord':change('orders',()=>{S.orders=S.orders.filter(x=>x.id!==d.id)},'Заказ удалён');break;
+  case 'stcat':stCat=d.v;render();break;
+  case 'addst':stCat='all';stQ='';change('stock',()=>{S.stock.unshift({id:uid(),name:'',cat:'Цветы',sup:'',qty:0,min:0,cost:0,price:0,life:''})});setTimeout(()=>{const i=app.querySelector('#stbody input');if(i)i.focus()},0);break;
+  case 'delst':change('stock',()=>{S.stock=S.stock.filter(x=>x.id!==d.id)},'Позиция удалена');break;
+ }
+});
+app.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ if(f.dataset.form==='task')change('tasks',()=>S.tasks.push({id:uid(),title:v.title.trim(),area:v.area,event:v.event,due:v.due||'',done:false}));
+ if(f.dataset.form==='content')change('content',()=>S.content.push({id:uid(),date:v.date,channel:v.channel,type:v.type,topic:v.topic.trim(),status:'idea'}));
+ if(f.dataset.form==='order')change('orders',()=>S.orders.push({id:uid(),client:v.client.trim(),item:v.item.trim(),sum:+v.sum||0,date:v.date,time:v.time.trim(),channel:v.channel,stage:'new'}));
+});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));$('#copy').textContent='Скопировано'}catch(e){$('#imp').value=JSON.stringify(S);$('#imp').closest('details').open=true;$('#impmsg').textContent='Скопируйте текст из поля выше'}setTimeout(()=>$('#copy').textContent='Скопировать все данные',2500)};
+$('#impb').onclick=()=>{try{const o=JSON.parse($('#imp').value);let n=0;for(const k in DEF)if(o[k]!=null){S[k]=o[k];save(k);n++}$('#impmsg').textContent=n?'Загружено':'В тексте нет данных';$('#imp').value='';render()}catch(e){$('#impmsg').textContent='Не получилось прочитать — вставьте текст целиком'}};
+
+route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('.keep input,.keep textarea,.keep select,#imp').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
