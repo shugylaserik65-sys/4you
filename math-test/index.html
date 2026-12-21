@@ -134,7 +134,7 @@ const V={
 ]};
 const L='ABCD',MIN=40,PTS=5;
 const $=i=>document.getElementById(i);
-const pick=()=>{const h=location.hash.match(/^#v([12])$/),q=new URLSearchParams(location.search).get('v');return h?h[1]:(q==='2'?'2':'1')};
+const pick=()=>{const h=location.hash.match(/^#v([12])$/),q=window.V0||new URLSearchParams(location.search).get('v');return h?h[1]:(q==='2'?'2':'1')};
 let v=pick(),T,left=MIN*60,done=false;
 const Q=()=>V[v];
 function setV(){
@@ -160,10 +160,15 @@ function finish(){
  const used=MIN*60-Math.max(left,0),fio=$('fio').value.trim(),grp=$('grp').value.trim();
  const txt=`${fio}, ${grp} — ${v}-нұсқа: ${b}/${max} балл (${s}/${k.length} дұрыс), баға ${g}. Уақыт: ${used/60|0} мин ${used%60} с`;
  const r=$('res');r.className='card';
- r.innerHTML=`<h2 style="margin-top:0">Нәтиже</h2><p class="muted" id="who"></p><div class="score"><div><div class="big">${b}</div><div class="muted">балл / ${max} · ${s} дұрыс жауап</div></div><div><div class="grade">${g}</div><div class="muted">баға</div></div></div><p class="muted">Бағалау: 90–100 балл — «5», 75–89 балл — «4», 50–74 балл — «3», 50 балдан төмен — «2».<br>Төменде дұрыс жауаптар жасылмен, қате таңдалғандар қызылмен белгіленген.</p><div class="row"><button id="cp">Нәтижені көшіру</button><button class="ghost" id="again">Қайта бастау</button></div>`;
+ r.innerHTML=`<h2 style="margin-top:0">Нәтиже</h2><p class="muted" id="who"></p><div class="score"><div><div class="big">${b}</div><div class="muted">балл / ${max} · ${s} дұрыс жауап</div></div><div><div class="grade">${g}</div><div class="muted">баға</div></div></div><p class="muted">Бағалау: 90–100 балл — «5», 75–89 балл — «4», 50–74 балл — «3», 50 балдан төмен — «2».<br>Төменде дұрыс жауаптар жасылмен, қате таңдалғандар қызылмен белгіленген.</p><p class="muted" id="sv"></p><div class="row"><button id="cp">Нәтижені көшіру</button><button class="ghost" id="again">Қайта бастау</button></div>`;
  $('who').textContent=`${fio}, ${grp} · ${v}-нұсқа · ${used/60|0} мин ${used%60} с`;
  $('cp').onclick=()=>navigator.clipboard?.writeText(txt).then(()=>$('cp').textContent='Көшірілді ✓',()=>$('cp').textContent='Көшіру мүмкін болмады');
  $('again').onclick=()=>location.reload();
+ const gs=window.google?.script?.run;
+ if(gs){$('sv').textContent='Нәтиже мұғалімге жіберілуде…';
+  gs.withSuccessHandler(()=>$('sv').textContent='Нәтиже мұғалімге жіберілді ✓').withFailureHandler(()=>$('sv').textContent='Нәтиже жіберілмеді. «Нәтижені көшіру» батырмасын басып, мұғалімге өзіңіз жіберіңіз.')
+  .saveResult({fio,grp,v,correct:s,total:k.length,ball:b,grade:g,minutes:Math.round(used/6)/10,answers:a.map((x,i)=>`${i+1}:${x<0?'—':L[x]}${x===k[i]?'+':''}`).join(' ')});}
+ else $('sv').textContent='Нәтиже автоматты түрде жіберілмейді: оны көшіріп, мұғалімге жіберіңіз.';
  $('qs').querySelector('button[type=submit]').remove();
  $('bar').classList.add('hide');
  $('qs').before(r);r.scrollIntoView({behavior:'smooth'});
