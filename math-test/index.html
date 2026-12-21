@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1-курс. Математика тесті</title>
-<meta name="claude:search" content="Бірінші курс студенттеріне арналған математика пәнінен білімді тексеру тесті, екі нұсқада. Студент аты-жөні мен тобын жазып, 20 сұрақтың әрқайсысына төрт жауаптың бірін таңдайды, уақыт таймермен шектеледі. Соңында ұпай, пайыз, баға және әр сұрақтың дұрыс жауабы көрсетіледі. Онлайн тест, бақылау жұмысы, квиз.">
+<meta name="claude:search" content="Бірінші курс студенттеріне арналған математика пәнінен білімді тексеру тесті, екі нұсқада. Студент аты-жөні мен тобын жазып, 20 сұрақтың әрқайсысына төрт жауаптың бірін таңдайды, уақыт таймермен шектеледі. Соңында балл (100-дің ішінен), баға және әр сұрақтың дұрыс жауабы көрсетіледі. Онлайн тест, бақылау жұмысы, квиз.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ button.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)
   <form id="sf">
    <label for="fio">Аты-жөні</label><input type="text" id="fio" required autocomplete="name" placeholder="Мысалы: Серік Айгерім">
    <label for="grp">Тобы</label><input type="text" id="grp" required placeholder="Мысалы: 101-топ">
-   <ul class="rules"><li>Әр сұрақтың тек бір дұрыс жауабы бар.</li><li>Әр дұрыс жауап — 1 ұпай, барлығы 20 ұпай.</li><li>Уақыт бітсе, тест автоматты түрде тапсырылады.</li></ul>
+   <ul class="rules"><li>Әр сұрақтың тек бір дұрыс жауабы бар.</li><li>Әр дұрыс жауап — 5 балл, барлығы 100 балл.</li><li>Уақыт бітсе, тест автоматты түрде тапсырылады.</li></ul>
    <div class="row"><button type="submit">Тестті бастау</button></div>
   </form>
  </section>
@@ -132,7 +132,7 @@ const V={
  [`Есептеңіз: ${M(f(5,6)+' − '+f(1,4))}`,[f(4,2),f(7,12),f(1,3),f(4,10)],1],
  [`Есептеңіз: ${M('4<sup>0</sup> + 3<sup>−1</sup>')}`,['1','−3',f(4,3),f(13,3)],2]
 ]};
-const L='ABCD',MIN=40;
+const L='ABCD',MIN=40,PTS=5;
 const $=i=>document.getElementById(i);
 const pick=()=>{const h=location.hash.match(/^#v([12])$/),q=new URLSearchParams(location.search).get('v');return h?h[1]:(q==='2'?'2':'1')};
 let v=pick(),T,left=MIN*60,done=false;
@@ -145,22 +145,22 @@ function setV(){
  render();
 }
 function render(){
- $('qs').innerHTML=Q().map((q,i)=>`<fieldset class="card q" style="border-color:var(--line)"><h3><span class="n">${i+1}.</span>${q[0]}</h3><div class="opts">${q[1].map((o,j)=>`<label class="opt" id="l${i}_${j}"><input type="radio" name="q${i}" id="v${v}q${i}o${j}" value="${j}"><b>${L[j]})</b> ${o}</label>`).join('')}</div></fieldset>`).join('')+`<div class="row"><button type="submit">Тестті аяқтау</button></div>`;
+ $('qs').innerHTML=Q().map((q,i)=>`<fieldset class="card q" style="border-color:var(--line)"><h3><span class="n">${i+1}.</span>${q[0]} <small class="muted">(${PTS} балл)</small></h3><div class="opts">${q[1].map((o,j)=>`<label class="opt" id="l${i}_${j}"><input type="radio" name="q${i}" id="v${v}q${i}o${j}" value="${j}"><b>${L[j]})</b> ${o}</label>`).join('')}</div></fieldset>`).join('')+`<div class="row"><button type="submit">Тестті аяқтау</button></div>`;
  count();
 }
 const ans=()=>Q().map((_,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1});
 function count(){const n=ans().filter(a=>a>=0).length;$('cnt').textContent=`${n}/${Q().length}`;$('pg').style.width=n/Q().length*100+'%'}
 function tick(){left--;const m=Math.max(left,0);$('tm').textContent=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;$('tm').classList.toggle('low',m<300);if(left<=0)finish()}
-function grade(p){return p>=85?5:p>=65?4:p>=50?3:2}
+function grade(b){return b>=90?5:b>=75?4:b>=50?3:2}
 function finish(){
  if(done)return;done=true;clearInterval(T);
- const a=ans(),k=Q().map(q=>q[2]),s=a.filter((x,i)=>x===k[i]).length,p=Math.round(s/k.length*100),g=grade(p);
+ const a=ans(),k=Q().map(q=>q[2]),s=a.filter((x,i)=>x===k[i]).length,max=k.length*PTS,b=s*PTS,g=grade(b/max*100);
  document.querySelectorAll('#qs input').forEach(e=>e.disabled=true);
  k.forEach((c,i)=>{$(`l${i}_${c}`).classList.add('right');if(a[i]>=0&&a[i]!==c)$(`l${i}_${a[i]}`).classList.add('wrong')});
  const used=MIN*60-Math.max(left,0),fio=$('fio').value.trim(),grp=$('grp').value.trim();
- const txt=`${fio}, ${grp} — ${v}-нұсқа: ${s}/${k.length} (${p}%), баға ${g}. Уақыт: ${used/60|0} мин ${used%60} с`;
+ const txt=`${fio}, ${grp} — ${v}-нұсқа: ${b}/${max} балл (${s}/${k.length} дұрыс), баға ${g}. Уақыт: ${used/60|0} мин ${used%60} с`;
  const r=$('res');r.className='card';
- r.innerHTML=`<h2 style="margin-top:0">Нәтиже</h2><p class="muted" id="who"></p><div class="score"><div><div class="big">${s}/${k.length}</div><div class="muted">дұрыс жауап · ${p}%</div></div><div><div class="grade">${g}</div><div class="muted">баға</div></div></div><p class="muted">Бағалау: 85–100% — «5», 65–84% — «4», 50–64% — «3», 50%-дан төмен — «2».<br>Төменде дұрыс жауаптар жасылмен, қате таңдалғандар қызылмен белгіленген.</p><div class="row"><button id="cp">Нәтижені көшіру</button><button class="ghost" id="again">Қайта бастау</button></div>`;
+ r.innerHTML=`<h2 style="margin-top:0">Нәтиже</h2><p class="muted" id="who"></p><div class="score"><div><div class="big">${b}</div><div class="muted">балл / ${max} · ${s} дұрыс жауап</div></div><div><div class="grade">${g}</div><div class="muted">баға</div></div></div><p class="muted">Бағалау: 90–100 балл — «5», 75–89 балл — «4», 50–74 балл — «3», 50 балдан төмен — «2».<br>Төменде дұрыс жауаптар жасылмен, қате таңдалғандар қызылмен белгіленген.</p><div class="row"><button id="cp">Нәтижені көшіру</button><button class="ghost" id="again">Қайта бастау</button></div>`;
  $('who').textContent=`${fio}, ${grp} · ${v}-нұсқа · ${used/60|0} мин ${used%60} с`;
  $('cp').onclick=()=>navigator.clipboard?.writeText(txt).then(()=>$('cp').textContent='Көшірілді ✓',()=>$('cp').textContent='Көшіру мүмкін болмады');
  $('again').onclick=()=>location.reload();
